@@ -1,0 +1,62 @@
+name: Run framework test
+description: Run tests for a given framework
+
+inputs:
+  node:
+    description: The Node version to use
+    required: false
+    default: 22
+  cache:
+    description: Cache key to restore for build artifacts.
+    required: true
+  install:
+    description: The installation command to run
+    required: true
+  content:
+    description: The SDK entrypoint code to inject.
+    required: true
+  import:
+    description: The SDK's import code to inject.
+    required: true
+  ignore-scripts:
+    description: Ignore npm scripts during app creation.
+    required: false
+    default: true
+
+runs:
+  using: composite
+
+  steps:
+    - name: Setup Node
+      uses: actions/setup-node@v6
+      with:
+        node-version: ${{ inputs.node }}
+
+    - name: Restore build artifacts
+      uses: actions/cache/restore@v3
+      with:
+        path: .
+        key: ${{ inputs.cache }}
+
+    - name: Install dependencies
+      shell: bash
+      run: npm i
+
+    - name: Create application
+      shell: bash
+      run: ${{ inputs.install }}
+      env:
+        npm_config_ignore_scripts: ${{ inputs.ignore-scripts }}
+
+    - name: Install SDK
+      shell: bash
+      run: |
+        npm link '../'
+        ${{ inputs.content }}
+        ${{ inputs.import }}
+      working-directory: my-app
+
+    - name: Build application
+      shell: bash
+      run: npm run build
+      working-directory: my-app

@@ -1,0 +1,7 @@
+__mocks__/
+__tests__/
+cypress/
+docs/
+static/
+scripts/prepack.js
+*.md
